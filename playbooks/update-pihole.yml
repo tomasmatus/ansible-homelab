@@ -20,46 +20,35 @@
         connect_timeout: 30
         post_reboot_delay: 60
 
-    - name: Check that pi-hole is running
-      ansible.builtin.command: sudo pihole status
-      register: pihole_result
-
-    - name: Show output of pi-hole status
-      ansible.builtin.debug:
-        msg: "{{ pihole_result.stdout }}"
-
-    - name: Show pi-hole version before update
-      ansible.builtin.command: sudo pihole version
-      register: pihole_result
-
-    - name: Show output of pihole version
-      ansible.builtin.debug:
-        msg: "{{ pihole_result.stdout }}"
+    - name: Read pi-hole version before update
+      ansible.builtin.command: pihole version
+      register: pihole_version_before
+      changed_when: false
 
     - name: Update pi-hole
-      ansible.builtin.command: sudo pihole -up -g
-      register: pihole_result
+      ansible.builtin.command: pihole updatePihole updateGravity
+      register: pihole_update
+      changed_when: "'up to date' not in (pihole_update.stdout | lower)"
 
-    - name: Show output of pi-hole update command
+    - name: Read pihole status after the update
+      ansible.builtin.command: pihole status
+      register: pihole_status_after
+      changed_when: false
+
+    - name: Read pi-hole version after update
+      ansible.builtin.command: pihole version
+      register: pihole_version_after
+      changed_when: false
+
+    - name: Show pi-hole update summary
       ansible.builtin.debug:
-        msg: "{{ pihole_result.stdout }}"
-
-    - name: Check that pi-hole is running after the update
-      ansible.builtin.command: sudo pihole status
-      register: pihole_result
-
-    - name: Show output of pihole status
-      ansible.builtin.debug:
-        msg: "{{ pihole_result.stdout }}"
-
-    - name: Show pi-hole version after update
-      ansible.builtin.command: sudo pihole version
-      register: pihole_result
-
-    - name: Show output of pihole version
-      ansible.builtin.debug:
-        msg: "{{ pihole_result.stdout }}"
-
-    - name: Show message when complete
-      ansible.builtin.debug:
-        msg: "{{ inventory_hostname }} has been successfully updated and rebooted."
+        msg:
+          - "Host:            {{ inventory_hostname }}"
+          - "Pi-hole updated: {{ 'yes' if pihole_update is changed else 'no' }}"
+          - "Version before:"
+          - "{{ pihole_version_before.stdout_lines }}"
+          - "Version after:"
+          - "{{ pihole_version_after.stdout_lines }}"
+          - "Status after:"
+          - "{{ pihole_status_after.stdout_lines }}"
+          - "Result:          {{ inventory_hostname }} updated and rebooted successfully."
