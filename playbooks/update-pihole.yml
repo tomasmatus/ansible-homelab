@@ -10,7 +10,7 @@
   tasks:
     - name: Update packages
       ansible.builtin.apt:
-        update_cache: yes
+        update_cache: true
         upgrade: dist # Performs a 'dist-upgrade' which handles dependency changes gracefully
         cache_valid_time: 3600
 
