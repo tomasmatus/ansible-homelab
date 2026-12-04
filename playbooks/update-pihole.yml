@@ -17,7 +17,7 @@
     - name: Reboot the server after update
       ansible.builtin.reboot:
         reboot_timeout: 600 # Wait up to 10 minutes
-        connect_timeout: 30
+        connect_timeout: 15
         post_reboot_delay: 60
 
     - name: Read pi-hole version before update
